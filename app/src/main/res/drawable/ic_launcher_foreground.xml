@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- roof -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M54,27 L82,50 L76.5,50 L54,31.8 L31.5,50 L26,50 Z" />
+    <!-- house body -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M34,48 L54,31.8 L74,48 L74,78 Q74,81 71,81 L37,81 Q34,81 34,78 Z" />
+    <!-- coin -->
+    <path
+        android:fillColor="#FFF4B63F"
+        android:pathData="M54,51 m-14,0 a14,14 0 1,0 28,0 a14,14 0 1,0 -28,0" />
+    <!-- rupee sign -->
+    <path
+        android:fillColor="#FF0B6E5F"
+        android:pathData="M47.5,42.5 L61,42.5 L61,45 L56.4,45 Q57.6,46.3 58,48 L61,48 L61,50.5 L58,50.5 Q57.2,55 52,55.6 L59.5,63.5 L56,63.5 L48.5,55.6 L48.5,53.2 L51.5,53.2 Q54.6,53.2 55.2,50.5 L47.5,50.5 L47.5,48 L55,48 Q54.4,45.8 51.5,45 L47.5,45 Z" />
+</vector>
