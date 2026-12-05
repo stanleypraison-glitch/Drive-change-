@@ -44,8 +44,8 @@ data class Session(
 )
 
 /** Keeps the signed-in session in private app storage. */
-class SessionStore(context: Context, private val json: Json) {
-    private val prefs = context.getSharedPreferences("session", Context.MODE_PRIVATE)
+class SessionStore(context: Context, private val json: Json, prefsName: String = "session") {
+    private val prefs = context.getSharedPreferences(prefsName, Context.MODE_PRIVATE)
     private val _session = MutableStateFlow(load())
     val session: StateFlow<Session?> = _session
 

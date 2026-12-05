@@ -29,6 +29,8 @@ class AppContainer(
     supabaseUrl: String = BuildConfig.SUPABASE_URL,
     supabaseKey: String = BuildConfig.SUPABASE_KEY,
     inMemoryDatabase: Boolean = false,
+    /** Lets a test run two "phones" side by side with separate saved settings. */
+    storageName: String = "",
 ) {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val json = Json {
@@ -37,9 +39,9 @@ class AppContainer(
         explicitNulls = true
     }
     val db = AppDatabase.create(context, inMemoryDatabase)
-    val store = SessionStore(context, json)
+    val store = SessionStore(context, json, "session$storageName")
     val client = SupabaseClient(supabaseUrl, supabaseKey, store, json)
-    val session = SessionManager(context, client, store, db, json, scope)
+    val session = SessionManager(context, client, store, db, json, scope, "family$storageName")
     val sync = SyncManager(context, db, client, session, json, scope)
     val repo = Repository(db, session, sync)
 }

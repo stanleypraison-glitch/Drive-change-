@@ -33,8 +33,9 @@ class SessionManager(
     private val db: AppDatabase,
     private val json: Json,
     private val scope: CoroutineScope,
+    prefsName: String = "family",
 ) {
-    private val prefs = context.getSharedPreferences("family", Context.MODE_PRIVATE)
+    private val prefs = context.getSharedPreferences(prefsName, Context.MODE_PRIVATE)
     private val familyId = MutableStateFlow(prefs.getString("familyId", null))
 
     private sealed interface Check {
