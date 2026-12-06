@@ -56,12 +56,17 @@ Requires JDK 17+ and the Android SDK (platform 36).
 ./gradlew testDebugUnitTest      # unit tests + screen tests (writes docs/screenshots)
 ```
 
+`TwoPhoneSyncTest` plays two phones against a real Supabase project (create and join a family, edits,
+deletes, loans, budgets, 500+ entries). It only runs when `E2E_SUPABASE_URL` and `E2E_SUPABASE_KEY` are set
+and "Confirm email" is off. It signs up `e2e-...@example.com` accounts; remove them afterwards with
+`delete from public.families where name like 'E2E Family %'; delete from auth.users where email like 'e2e-%@example.com';`
+
 Builds are signed with `app/family-debug.keystore`, a fixed key kept in this private repo so that a new
 build installs over the old one without losing anything. It is only for sideloading; it is not a Play Store key.
 
 ## Supabase setup
 
-1. Create a Supabase project and run `supabase/migrations/20261205000000_family_accounts.sql` in its SQL editor.
+1. Create a Supabase project and run the files in `supabase/migrations/` in order in its SQL editor.
 2. Under **Authentication → Sign In / Providers → Email**, turn off **Confirm email**
    (otherwise each of you must click a link in an email before the first sign-in).
 3. Put the project URL and publishable key in `supabase.properties` and build.
