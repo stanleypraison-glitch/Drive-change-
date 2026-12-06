@@ -19,7 +19,7 @@
   --ei: cubic-bezier(.7,0,.84,0);      /* ease-in expo   */
   --cream:#f8e6a8;
   --maroon:#5a0a12;
-  --tamil:"Catamaran","Noto Sans Tamil",sans-serif;
+  --tamil:"Anek Tamil","Noto Sans Tamil",sans-serif;
   --sans:"Montserrat","Noto Sans",sans-serif;
   --cond:"Bebas Neue","Oswald",sans-serif;
 }
@@ -47,7 +47,7 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#000}
          drop-shadow(0 2px 0 #4a0f03) drop-shadow(0 14px 18px rgba(0,0,0,.55))}
 .goldflat{display:inline-block;background:linear-gradient(180deg,#fff3c0,#ffcc45 55%,#f09a1a);-webkit-background-clip:text;background-clip:text;color:transparent}
 .cream{color:var(--cream);text-shadow:0 4px 14px rgba(0,0,0,.55)}
-.tamil{font-family:var(--tamil)}
+.tamil{font-family:var(--tamil);font-stretch:75%}
 .cond{font-family:var(--cond);font-weight:400}
 .spaced{letter-spacing:.32em;text-transform:uppercase}
 
@@ -116,17 +116,17 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#000}
 #s3 svg{position:absolute;left:0;top:0;overflow:visible}
 
 /* ---------- S4 verse ---------- */
-#s4 .verse{max-width:1560px;text-align:center;line-height:1.55;font-weight:700;font-size:62px}
+#s4 .verse{max-width:1560px;text-align:center;line-height:1.5;font-weight:700;font-size:72px;font-stretch:87.5%}
 #s4 .verse span{display:inline-block;margin:0 .14em}
 #s4 .en{max-width:1300px;text-align:center;font-weight:500;font-size:32px;line-height:1.5;color:#f3dfc4;margin-top:40px;font-style:italic}
 
 /* ---------- S5 dates ---------- */
 #s5 .row{display:flex;align-items:flex-end;gap:46px}
-#s5 .month{font-size:170px;font-weight:900;line-height:1;padding-bottom:62px}
+#s5 .month{font-size:215px;font-weight:800;line-height:1;padding-bottom:58px}
 #s5 .day{display:flex;flex-direction:column;align-items:center}
-#s5 .num{font-family:var(--sans);font-weight:800;font-size:250px;line-height:.9;color:#fff;
+#s5 .num{font-family:var(--tamil);font-stretch:75%;font-weight:800;font-size:300px;line-height:.85;color:#fff;
   text-shadow:0 6px 0 #b8860b,0 12px 0 #6b2a05,0 24px 30px rgba(0,0,0,.6)}
-#s5 .wd{font-size:54px;font-weight:800;margin-top:14px}
+#s5 .wd{font-size:68px;font-weight:800;margin-top:10px}
 #s5 .vbar{width:6px;height:280px;background:linear-gradient(#fff0,#fff,#fff0);transform-origin:center;margin-bottom:40px}
 
 /* ---------- S6 venue ---------- */
@@ -138,9 +138,9 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#000}
 #s7 .card{position:relative;padding:44px 120px 56px;border-radius:28px;text-align:center;
   background:linear-gradient(160deg,rgba(120,90,40,.55),rgba(60,30,10,.65));
   border:3px solid rgba(255,211,90,.75);box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 0 60px rgba(255,200,90,.15)}
-#s7 .amount{font-family:var(--sans);font-weight:800;font-size:230px;line-height:1}
+#s7 .amount{font-family:var(--tamil);font-stretch:75%;font-weight:800;font-size:280px;line-height:1}
 #s7 .cta{margin-top:46px;padding:22px 60px;border-radius:999px;background:linear-gradient(180deg,#ffe27a,#f2a416);
-  color:#4a0b05;font-weight:800;font-size:52px;box-shadow:0 14px 34px rgba(0,0,0,.5)}
+  color:#4a0b05;font-weight:800;font-size:64px;box-shadow:0 14px 34px rgba(0,0,0,.5)}
 
 /* ---------- S8 leaders ---------- */
 #s8 .grid{display:grid;grid-template-columns:repeat(3,520px);gap:34px 40px;justify-content:center}
@@ -152,7 +152,7 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#000}
 #s9 .band{position:absolute;left:0;right:0;bottom:0;height:300px;
   background:linear-gradient(180deg,#f7ecd2,#eadbb5);box-shadow:0 -10px 40px rgba(0,0,0,.45)}
 #s9 .band:before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,#b8620a,#ffd35a,#b8620a)}
-#s9 .info{display:flex;align-items:center;gap:40px;font-size:50px;font-weight:800}
+#s9 .info{display:flex;align-items:center;gap:40px;font-size:64px;font-weight:800}
 #s9 .info .dot{width:12px;height:12px;border-radius:50%;background:#ffcf4d}
 #s9 .qr{background:#fff;padding:14px;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 #s9 .qr img{display:block;width:190px;height:190px}
@@ -196,9 +196,9 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#000}
     </div>
     <div class="subline a" style="animation:fadeUp .8s var(--eo) 5.1s both">
       <span class="bar"></span>
-      <span class="tamil cream" style="font-size:54px;font-weight:800">ஜனவரி 14 – 15</span>
+      <span class="tamil cream" style="font-size:66px;font-weight:800">ஜனவரி 14 – 15</span>
       <span style="width:12px;height:12px;border-radius:50%;background:#ffcf4d"></span>
-      <span class="tamil cream" style="font-size:54px;font-weight:800">மதுரை</span>
+      <span class="tamil cream" style="font-size:66px;font-weight:800">மதுரை</span>
       <span class="bar r"></span>
     </div>
   </section>
@@ -221,7 +221,7 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#000}
     </svg>
     <div class="words">
       <div class="a" style="animation:wipe .65s var(--eo) 8.55s both">
-        <div class="gold tamil" style="font-size:100px;font-weight:900;line-height:1.15;white-space:nowrap">இலக்கை நோக்கி</div>
+        <div class="gold tamil" style="font-size:132px;font-weight:800;line-height:1.15;white-space:nowrap">இலக்கை நோக்கி</div>
       </div>
       <div class="a cream cond" style="font-size:78px;letter-spacing:.05em;margin-top:6px;animation:fadeUp .7s var(--eo) 9.35s both">PRESSING TOWARDS THE GOAL</div>
       <div class="a" style="font-size:26px;font-weight:700;letter-spacing:.5em;color:#ffcf4d;margin-top:10px;animation:fadeIn .7s ease 9.75s both">PHILIPPIANS 3:14</div>
@@ -230,7 +230,7 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#000}
 
   <!-- ===================== S4 · verse 12–18 ===================== -->
   <section class="scene center" id="s4" style="animation:outShrink .5s var(--ei) 17.5s forwards">
-    <div class="a goldflat tamil" style="font-size:46px;font-weight:800;letter-spacing:.08em;margin-bottom:34px;animation:fadeDown .8s var(--eo) 12.3s both">பிலிப்பியர் 3:14</div>
+    <div class="a goldflat tamil" style="font-size:56px;font-weight:800;letter-spacing:.06em;margin-bottom:30px;animation:fadeDown .8s var(--eo) 12.3s both">பிலிப்பியர் 3:14</div>
     <div class="verse tamil cream" id="verse"
          data-words="கிறிஸ்து|இயேசுவுக்குள்|தேவன்|அழைத்த|பரம|அழைப்பின்|பந்தயப்பொருளுக்காக|*இலக்கை|*நோக்கித்|தொடருகிறேன்."
          data-start="12.7" data-step="0.2"></div>
@@ -265,16 +265,16 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#000}
         <circle cx="70" cy="68" r="24" fill="#6a1206"/>
       </svg>
     </div>
-    <div class="a" style="animation:fadeUp .8s var(--eo) 22.6s both"><div class="gold tamil" style="font-size:136px;font-weight:900;line-height:1.1">A.G. கேம்ப் சைட்</div></div>
-    <div class="a tamil cream" style="font-size:68px;font-weight:800;margin-top:14px;animation:fadeUp .8s var(--eo) 22.95s both">நாகத்தீர்த்த விலக்கு, மதுரை</div>
+    <div class="a" style="animation:fadeUp .8s var(--eo) 22.6s both"><div class="gold tamil" style="font-size:170px;font-weight:800;line-height:1.1">A.G. கேம்ப் சைட்</div></div>
+    <div class="a tamil cream" style="font-size:86px;font-weight:800;margin-top:6px;animation:fadeUp .8s var(--eo) 22.95s both">நாகத்தீர்த்த விலக்கு, மதுரை</div>
     <div class="a cream spaced" style="font-size:28px;font-weight:600;margin-top:30px;animation:fadeIn .8s ease 23.4s both">A.G. Camp Site · Madurai</div>
   </section>
 
   <!-- ===================== S7 · fee 26–30 ===================== -->
   <section class="scene center" id="s7" style="animation:outLeft .45s var(--ei) 29.55s forwards">
     <div class="card a" style="animation:pop .7s var(--eo) 26.05s both">
-      <div class="tamil cream" style="font-size:64px;font-weight:800">பதிவு கட்டணம்</div>
-      <div class="tamil" style="font-size:44px;font-weight:700;color:#ffd35a;margin-top:18px">டிசம்பர்</div>
+      <div class="tamil cream" style="font-size:80px;font-weight:800">பதிவு கட்டணம்</div>
+      <div class="tamil" style="font-size:56px;font-weight:800;color:#ffd35a;margin-top:10px">டிசம்பர்</div>
       <div class="amount gold"><span>₹</span><span class="ticker" data-from="0" data-to="400" data-start="26.4" data-dur="0.9">400</span></div>
     </div>
     <div class="a" style="animation:fadeUp .7s var(--eb) 27.3s both">
