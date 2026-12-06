@@ -21,4 +21,13 @@
 - `render.js` — seeks the page frame by frame in headless Chromium.
 - `build.sh` — runs everything and encodes the MP4.
 
+## Fonts
+- Gold title: the poster's own artwork (cut out by `prep_assets.py`).
+- Tamil details (dates, theme, venue, fee, end card): **Tamil009** — the poster's heavy condensed face.
+- Bible verse: **Tamil010**.
+- English / numbers: Oswald, Bebas Neue, Montserrat (Google Fonts, in `fonts/`).
+
+`Tamil009.ttf` and `Tamil010.ttf` are not committed (this repo is public and they are licensed fonts).
+Copy them into `fonts/` before running `./build.sh`; without them the page falls back to Anek Tamil.
+
 To change text, edit `promo.html` and run `./build.sh` (~2 minutes).

@@ -525,3 +525,10 @@
   src: url(anektamil_v18_XLYjIZH2bYJHGYtPGSbULc5iow.woff2) format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
+
+/* Your Tamil fonts. Applied to Tamil characters only, so English letters, digits and
+   spaces fall through to the next font in the stack.
+   Tamil009 = poster-style heavy condensed (headings & details), Tamil010 = the verse.
+   Tamil009 draws small for its size, so size-adjust brings it up to the height of the digits beside it. */
+@font-face{font-family:'Tamil009';src:url(Tamil009.ttf) format('truetype');font-weight:100 900;size-adjust:138%;unicode-range:U+0B80-0BFF,U+200C-200D,U+25CC;}
+@font-face{font-family:'Tamil010';src:url(Tamil010.ttf) format('truetype');font-weight:100 900;unicode-range:U+0B80-0BFF,U+200C-200D,U+25CC;}
