@@ -109,6 +109,7 @@ class SyncManager(
         // Parents first, so the other phone never sees an entry before its wallet or category.
         pushTable("wallets", Wallet.serializer(), dao::dirtyWallets, dao::cleanWallet)
         pushTable("categories", Category.serializer(), dao::dirtyCategories, dao::cleanCategory)
+        pushTable("funds", Fund.serializer(), dao::dirtyFunds, dao::cleanFund)
         pushTable("loans", Loan.serializer(), dao::dirtyLoans, dao::cleanLoan)
         pushTable("transactions", Transaction.serializer(), dao::dirtyTransactions, dao::cleanTransaction)
         pushTable("loan_entries", LoanEntry.serializer(), dao::dirtyLoanEntries, dao::cleanLoanEntry)
@@ -146,6 +147,7 @@ class SyncManager(
 
         pullTable("wallets", Wallet.serializer(), familyId, Wallet::updatedAt, dao::walletDirty, dao::upsertWallets)
         pullTable("categories", Category.serializer(), familyId, Category::updatedAt, dao::categoryDirty, dao::upsertCategories)
+        pullTable("funds", Fund.serializer(), familyId, Fund::updatedAt, dao::fundDirty, dao::upsertFunds)
         pullTable("loans", Loan.serializer(), familyId, Loan::updatedAt, dao::loanDirty, dao::upsertLoans)
         pullTable("transactions", Transaction.serializer(), familyId, Transaction::updatedAt, dao::transactionDirty, dao::upsertTransactions)
         pullTable("loan_entries", LoanEntry.serializer(), familyId, LoanEntry::updatedAt, dao::loanEntryDirty, dao::upsertLoanEntries)

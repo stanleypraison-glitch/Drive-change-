@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.Category
+import androidx.compose.material.icons.outlined.Church
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.FileDownload
@@ -165,6 +166,8 @@ fun MoreScreen(ready: AppState.Ready, nav: Nav) {
                 HorizontalDivider()
                 MenuRow(Icons.Outlined.Category, "Categories", "Add or rename categories and set budgets", nav::categories)
                 HorizontalDivider()
+                MenuRow(Icons.Outlined.Church, "Church money", "Money you hold or spend for the church", nav::funds)
+                HorizontalDivider()
                 MenuRow(Icons.Outlined.FileDownload, "Export to spreadsheet", "All entries as a CSV file") {
                     scope.launch { exportCsv(context, dao.allTransactionRows(ready.familyId)) }
                 }
@@ -261,7 +264,7 @@ private suspend fun exportCsv(context: Context, rows: List<TransactionRow>) {
         val f = File(dir, "family-accounts-${LocalDate.now()}.csv")
         f.bufferedWriter().use { w ->
             w.write("﻿") // so Excel and Google Sheets read ₹ and Tamil names correctly
-            w.write("Date,Type,Category,Wallet,To wallet,Amount,Note,Added by\n")
+            w.write("Date,Type,Category,Wallet,To wallet,Amount,Note,Added by,Fund\n")
             rows.forEach { r ->
                 val t = r.tx
                 val signed = when (t.type) {
@@ -278,6 +281,7 @@ private suspend fun exportCsv(context: Context, rows: List<TransactionRow>) {
                         java.math.BigDecimal.valueOf(signed, 2).toPlainString(),
                         cell(t.note),
                         cell(r.createdByName),
+                        cell(r.tx.fundId?.let { r.fundName ?: "Church" }),
                     ).joinToString(",") + "\n",
                 )
             }

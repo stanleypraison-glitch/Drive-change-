@@ -38,6 +38,8 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import app.familyaccounts.data.AppState
 import app.familyaccounts.ui.budgets.BudgetsScreen
+import app.familyaccounts.ui.church.FundDetailScreen
+import app.familyaccounts.ui.church.FundsScreen
 import app.familyaccounts.ui.components.LocalContainer
 import app.familyaccounts.ui.home.HomeScreen
 import app.familyaccounts.ui.loans.LoanDetailScreen
@@ -73,12 +75,15 @@ class Nav(private val nav: NavHostController) {
     }
 
     fun back() = onMain { nav.popBackStack() }
-    fun addTransaction(type: String) = onMain { nav.navigate("tx?type=$type") }
+    fun addTransaction(type: String, fundId: String? = null) =
+        onMain { nav.navigate("tx?type=$type" + (fundId?.let { "&fund=$it" } ?: "")) }
     fun editTransaction(id: String) = onMain { nav.navigate("tx?id=$id") }
     fun newLoan() = onMain { nav.navigate("loan/new") }
     fun loan(id: String) = onMain { nav.navigate("loan/$id") { popUpTo("loans") } }
     fun wallets() = onMain { nav.navigate("wallets") }
     fun categories() = onMain { nav.navigate("categories") }
+    fun funds() = onMain { nav.navigate("funds") }
+    fun fund(id: String) = onMain { nav.navigate("fund/$id") }
     fun tab(route: String) = onMain {
         nav.navigate(route) {
             popUpTo(nav.graph.findStartDestination().id) { saveState = true }
@@ -139,16 +144,18 @@ fun MainScaffold(ready: AppState.Ready) {
             composable("loans") { LoansScreen(familyId, nav) }
             composable("more") { MoreScreen(ready, nav) }
             composable(
-                "tx?id={id}&type={type}",
+                "tx?id={id}&type={type}&fund={fund}",
                 arguments = listOf(
                     navArgument("id") { type = NavType.StringType; nullable = true; defaultValue = null },
                     navArgument("type") { type = NavType.StringType; nullable = true; defaultValue = null },
+                    navArgument("fund") { type = NavType.StringType; nullable = true; defaultValue = null },
                 ),
             ) { entry ->
                 EditTransactionScreen(
                     familyId = familyId,
                     id = entry.arguments?.getString("id"),
                     initialType = entry.arguments?.getString("type"),
+                    initialFundId = entry.arguments?.getString("fund"),
                     nav = nav,
                 )
             }
@@ -156,6 +163,8 @@ fun MainScaffold(ready: AppState.Ready) {
             composable("loan/{id}") { entry -> LoanDetailScreen(familyId, entry.arguments?.getString("id") ?: "", nav) }
             composable("wallets") { WalletsScreen(familyId, nav) }
             composable("categories") { CategoriesScreen(familyId, nav) }
+            composable("funds") { FundsScreen(familyId, nav) }
+            composable("fund/{id}") { entry -> FundDetailScreen(familyId, entry.arguments?.getString("id") ?: "", nav) }
         }
     }
 }

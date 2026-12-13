@@ -5,6 +5,17 @@ import androidx.room.Query
 import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
+/** Columns and joins shared by every query that returns [TransactionRow]. */
+private const val ROW_SELECT = """
+        SELECT t.*, c.name AS categoryName, c.icon AS categoryIcon, w.name AS walletName,
+               tw.name AS toWalletName, m.displayName AS createdByName, fu.name AS fundName
+        FROM transactions t
+        LEFT JOIN categories c ON c.id = t.categoryId
+        LEFT JOIN wallets w ON w.id = t.walletId
+        LEFT JOIN wallets tw ON tw.id = t.toWalletId
+        LEFT JOIN members m ON m.userId = t.createdBy AND m.familyId = t.familyId
+        LEFT JOIN funds fu ON fu.id = t.fundId"""
+
 /** Queries the screens use. Everything is scoped to one family and skips soft-deleted rows. */
 @Dao
 interface AppDao {
@@ -61,7 +72,7 @@ interface AppDao {
     @Query(
         """
         SELECT c.*, COALESCE((SELECT SUM(t.amountMinor) FROM transactions t
-            WHERE t.categoryId = c.id AND t.deleted = 0 AND t.type = 'EXPENSE'
+            WHERE t.categoryId = c.id AND t.deleted = 0 AND t.type = 'EXPENSE' AND t.fundId IS NULL
               AND t.occurredOn BETWEEN :from AND :to), 0) AS spent
         FROM categories c
         WHERE c.familyId = :familyId AND c.deleted = 0 AND c.kind = 'EXPENSE'
@@ -74,13 +85,7 @@ interface AppDao {
 
     @Query(
         """
-        SELECT t.*, c.name AS categoryName, c.icon AS categoryIcon, w.name AS walletName,
-               tw.name AS toWalletName, m.displayName AS createdByName
-        FROM transactions t
-        LEFT JOIN categories c ON c.id = t.categoryId
-        LEFT JOIN wallets w ON w.id = t.walletId
-        LEFT JOIN wallets tw ON tw.id = t.toWalletId
-        LEFT JOIN members m ON m.userId = t.createdBy AND m.familyId = t.familyId
+        $ROW_SELECT
         WHERE t.familyId = :familyId AND t.deleted = 0 AND t.occurredOn BETWEEN :from AND :to
         ORDER BY t.occurredOn DESC, t.createdAt DESC
         """
@@ -89,13 +94,7 @@ interface AppDao {
 
     @Query(
         """
-        SELECT t.*, c.name AS categoryName, c.icon AS categoryIcon, w.name AS walletName,
-               tw.name AS toWalletName, m.displayName AS createdByName
-        FROM transactions t
-        LEFT JOIN categories c ON c.id = t.categoryId
-        LEFT JOIN wallets w ON w.id = t.walletId
-        LEFT JOIN wallets tw ON tw.id = t.toWalletId
-        LEFT JOIN members m ON m.userId = t.createdBy AND m.familyId = t.familyId
+        $ROW_SELECT
         WHERE t.familyId = :familyId AND t.deleted = 0
         ORDER BY t.occurredOn DESC, t.createdAt DESC
         """
@@ -107,13 +106,62 @@ interface AppDao {
         SELECT COALESCE(SUM(CASE WHEN type = 'INCOME' THEN amountMinor END), 0) AS income,
                COALESCE(SUM(CASE WHEN type = 'EXPENSE' THEN amountMinor END), 0) AS expense
         FROM transactions
-        WHERE familyId = :familyId AND deleted = 0 AND occurredOn BETWEEN :from AND :to
+        WHERE familyId = :familyId AND deleted = 0 AND fundId IS NULL AND occurredOn BETWEEN :from AND :to
         """
     )
     fun monthTotals(familyId: String, from: String, to: String): Flow<MonthTotals>
 
     @Query("SELECT * FROM transactions WHERE id = :id")
     suspend fun transaction(id: String): Transaction?
+
+    // ----- Funds (church money) -----
+
+    @Query(
+        """
+        SELECT f.*,
+          COALESCE((SELECT SUM(t.amountMinor) FROM transactions t
+                    WHERE t.fundId = f.id AND t.deleted = 0 AND t.type = 'EXPENSE'), 0) AS spent,
+          COALESCE((SELECT SUM(t.amountMinor) FROM transactions t
+                    WHERE t.fundId = f.id AND t.deleted = 0 AND t.type = 'INCOME'), 0) AS received,
+          COALESCE((SELECT SUM(CASE WHEN t.type = 'EXPENSE' THEN t.amountMinor ELSE -t.amountMinor END)
+                    FROM transactions t WHERE t.fundId = f.id AND t.deleted = 0), 0) AS balance
+        FROM funds f
+        WHERE f.familyId = :familyId AND f.deleted = 0
+        ORDER BY f.archived, f.createdAt, f.name
+        """
+    )
+    fun fundsWithBalance(familyId: String): Flow<List<FundWithBalance>>
+
+    @Query(
+        """
+        SELECT f.*,
+          COALESCE((SELECT SUM(t.amountMinor) FROM transactions t
+                    WHERE t.fundId = f.id AND t.deleted = 0 AND t.type = 'EXPENSE'), 0) AS spent,
+          COALESCE((SELECT SUM(t.amountMinor) FROM transactions t
+                    WHERE t.fundId = f.id AND t.deleted = 0 AND t.type = 'INCOME'), 0) AS received,
+          COALESCE((SELECT SUM(CASE WHEN t.type = 'EXPENSE' THEN t.amountMinor ELSE -t.amountMinor END)
+                    FROM transactions t WHERE t.fundId = f.id AND t.deleted = 0), 0) AS balance
+        FROM funds f WHERE f.id = :fundId
+        """
+    )
+    fun fundWithBalance(fundId: String): Flow<FundWithBalance?>
+
+    @Query(
+        """
+        $ROW_SELECT
+        WHERE t.fundId = :fundId AND t.deleted = 0
+        ORDER BY t.occurredOn DESC, t.createdAt DESC
+        """
+    )
+    fun fundTransactionRows(fundId: String): Flow<List<TransactionRow>>
+
+    @Query("SELECT * FROM funds WHERE familyId = :familyId AND deleted = 0 ORDER BY archived, createdAt, name")
+    fun funds(familyId: String): Flow<List<Fund>>
+
+    @Query("SELECT * FROM funds WHERE id = :id") suspend fun fund(id: String): Fund?
+
+    @Query("SELECT COUNT(*) FROM transactions WHERE fundId = :fundId AND deleted = 0")
+    suspend fun fundUsage(fundId: String): Int
 
     // ----- Loans -----
 
@@ -168,6 +216,7 @@ interface AppDao {
 
     @Upsert suspend fun upsertWallet(row: Wallet)
     @Upsert suspend fun upsertCategory(row: Category)
+    @Upsert suspend fun upsertFund(row: Fund)
     @Upsert suspend fun upsertTransaction(row: Transaction)
     @Upsert suspend fun upsertLoan(row: Loan)
     @Upsert suspend fun upsertLoanEntry(row: LoanEntry)
@@ -182,24 +231,28 @@ interface AppDao {
 interface SyncDao {
     @Query("SELECT * FROM wallets WHERE dirty != 0") suspend fun dirtyWallets(): List<Wallet>
     @Query("SELECT * FROM categories WHERE dirty != 0") suspend fun dirtyCategories(): List<Category>
+    @Query("SELECT * FROM funds WHERE dirty != 0") suspend fun dirtyFunds(): List<Fund>
     @Query("SELECT * FROM transactions WHERE dirty != 0") suspend fun dirtyTransactions(): List<Transaction>
     @Query("SELECT * FROM loans WHERE dirty != 0") suspend fun dirtyLoans(): List<Loan>
     @Query("SELECT * FROM loan_entries WHERE dirty != 0") suspend fun dirtyLoanEntries(): List<LoanEntry>
 
     @Query("UPDATE wallets SET dirty = 0 WHERE id = :id AND dirty = :dirty") suspend fun cleanWallet(id: String, dirty: Long)
     @Query("UPDATE categories SET dirty = 0 WHERE id = :id AND dirty = :dirty") suspend fun cleanCategory(id: String, dirty: Long)
+    @Query("UPDATE funds SET dirty = 0 WHERE id = :id AND dirty = :dirty") suspend fun cleanFund(id: String, dirty: Long)
     @Query("UPDATE transactions SET dirty = 0 WHERE id = :id AND dirty = :dirty") suspend fun cleanTransaction(id: String, dirty: Long)
     @Query("UPDATE loans SET dirty = 0 WHERE id = :id AND dirty = :dirty") suspend fun cleanLoan(id: String, dirty: Long)
     @Query("UPDATE loan_entries SET dirty = 0 WHERE id = :id AND dirty = :dirty") suspend fun cleanLoanEntry(id: String, dirty: Long)
 
     @Query("SELECT dirty FROM wallets WHERE id = :id") suspend fun walletDirty(id: String): Long?
     @Query("SELECT dirty FROM categories WHERE id = :id") suspend fun categoryDirty(id: String): Long?
+    @Query("SELECT dirty FROM funds WHERE id = :id") suspend fun fundDirty(id: String): Long?
     @Query("SELECT dirty FROM transactions WHERE id = :id") suspend fun transactionDirty(id: String): Long?
     @Query("SELECT dirty FROM loans WHERE id = :id") suspend fun loanDirty(id: String): Long?
     @Query("SELECT dirty FROM loan_entries WHERE id = :id") suspend fun loanEntryDirty(id: String): Long?
 
     @Upsert suspend fun upsertWallets(rows: List<Wallet>)
     @Upsert suspend fun upsertCategories(rows: List<Category>)
+    @Upsert suspend fun upsertFunds(rows: List<Fund>)
     @Upsert suspend fun upsertTransactions(rows: List<Transaction>)
     @Upsert suspend fun upsertLoans(rows: List<Loan>)
     @Upsert suspend fun upsertLoanEntries(rows: List<LoanEntry>)
@@ -215,7 +268,7 @@ interface SyncDao {
         """
         SELECT (SELECT COUNT(*) FROM wallets WHERE dirty != 0) + (SELECT COUNT(*) FROM categories WHERE dirty != 0)
              + (SELECT COUNT(*) FROM transactions WHERE dirty != 0) + (SELECT COUNT(*) FROM loans WHERE dirty != 0)
-             + (SELECT COUNT(*) FROM loan_entries WHERE dirty != 0)
+             + (SELECT COUNT(*) FROM loan_entries WHERE dirty != 0) + (SELECT COUNT(*) FROM funds WHERE dirty != 0)
         """
     )
     fun pendingCount(): Flow<Int>

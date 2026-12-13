@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.familyaccounts.data.TransactionRow
 import app.familyaccounts.data.TxType
+import app.familyaccounts.ui.theme.LocalMoneyColors
 import app.familyaccounts.util.Money
 
 /**
@@ -87,10 +88,18 @@ fun EmojiBadge(emoji: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun TransactionItem(row: TransactionRow, horizontalPadding: Dp = 16.dp, onClick: () -> Unit) {
+fun TransactionItem(
+    row: TransactionRow,
+    horizontalPadding: Dp = 16.dp,
+    amountNote: String? = null,
+    onClick: () -> Unit,
+) {
     val tx = row.tx
-    val title = when (tx.type) {
-        TxType.TRANSFER -> "Transfer"
+    val fund = tx.fundId?.let { row.fundName ?: "Church" }
+    val title = when {
+        tx.type == TxType.TRANSFER -> "Transfer"
+        fund != null && tx.type == TxType.INCOME -> "Received from $fund"
+        fund != null -> "Spent for $fund"
         else -> row.categoryName ?: "No category"
     }
     val walletText = when (tx.type) {
@@ -114,7 +123,13 @@ fun TransactionItem(row: TransactionRow, horizontalPadding: Dp = 16.dp, onClick:
             .padding(horizontal = horizontalPadding, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        EmojiBadge(if (tx.type == TxType.TRANSFER) "🔁" else row.categoryIcon ?: "")
+        EmojiBadge(
+            when {
+                tx.type == TxType.TRANSFER -> "🔁"
+                fund != null -> FUND_ICON
+                else -> row.categoryIcon ?: ""
+            }
+        )
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -129,14 +144,22 @@ fun TransactionItem(row: TransactionRow, horizontalPadding: Dp = 16.dp, onClick:
             }
         }
         Spacer(Modifier.width(8.dp))
-        Text(
-            if (sign == 0L) Money.format(tx.amountMinor) else Money.format(sign * tx.amountMinor, signed = true),
-            style = MaterialTheme.typography.bodyLarge,
-            fontWeight = FontWeight.SemiBold,
-            color = amountColor(tx.type),
-        )
+        Column(horizontalAlignment = Alignment.End) {
+            Text(
+                if (sign == 0L) Money.format(tx.amountMinor) else Money.format(sign * tx.amountMinor, signed = true),
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.SemiBold,
+                // Church money is not the family's income or spending, so it is not shown green or red.
+                color = if (fund != null) LocalMoneyColors.current.neutral else amountColor(tx.type),
+            )
+            if (amountNote != null) {
+                Text(amountNote, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
     }
 }
+
+const val FUND_ICON = "⛪"
 
 @Composable
 fun ListHeader(text: String, trailing: String? = null) {

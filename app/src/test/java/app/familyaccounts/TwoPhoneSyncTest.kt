@@ -6,7 +6,9 @@ import app.familyaccounts.data.AppState
 import app.familyaccounts.data.ApiException
 import app.familyaccounts.data.LoanDirection
 import app.familyaccounts.data.LoanEntryKind
+import app.familyaccounts.data.MonthTotals
 import app.familyaccounts.data.TxType
+import app.familyaccounts.util.Dates
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -22,6 +24,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.time.LocalDate
+import java.time.YearMonth
 import java.util.UUID
 
 /**
@@ -126,13 +129,32 @@ class TwoPhoneSyncTest {
         assertEquals(1_500_000L, loanOnB.outstanding)
         assertEquals(150_000L, b.repo.dao.category(milk.id)!!.budgetMinor)
 
+        // Church money: every new family gets a "Church" fund from the server. A pays for something
+        // from their own pocket, B records the church paying it back and adds a second fund.
+        val church = a.repo.dao.funds(fid).first().single()
+        assertEquals("Church", church.name)
+        a.repo.saveTransaction(null, TxType.EXPENSE, 250_000, walletsA[0].id, null, null, LocalDate.now(), "Flowers", church.id)
+        a.syncOk()
+        b.syncOk()
+        assertEquals(250_000L, b.repo.dao.fundWithBalance(church.id).first()!!.balance)
+        b.repo.saveTransaction(null, TxType.INCOME, 250_000, walletsA[0].id, null, null, LocalDate.now(), "Paid back", church.id)
+        b.repo.saveFund(null, "Youth fellowship", archived = false)
+        b.syncOk()
+        a.syncOk()
+        assertEquals(0L, a.repo.dao.fundWithBalance(church.id).first()!!.balance)
+        assertEquals(setOf("Church", "Youth fellowship"), a.repo.dao.funds(fid).first().map { it.name }.toSet())
+        assertEquals("Paid back", a.repo.dao.fundTransactionRows(church.id).first().first().tx.note)
+        // The family's own month is untouched: only B's salary (A's milk expense was deleted).
+        val (from, to) = Dates.range(YearMonth.now())
+        assertEquals(MonthTotals(5_000_000, 0), a.repo.dao.monthTotals(fid, from, to).first())
+
         // More than one page of changes (the app pulls 500 at a time).
         repeat(520) { i ->
             b.repo.saveTransaction(null, TxType.EXPENSE, 100L + i, walletsA[2].id, null, milk.id, LocalDate.now(), "bulk $i")
         }
         b.syncOk()
         a.syncOk()
-        assertEquals(521, a.repo.dao.allTransactionRows(fid).size)
+        assertEquals(523, a.repo.dao.allTransactionRows(fid).size)
 
         // An outsider can't join with a wrong code and sees nothing.
         val c = phone("C")

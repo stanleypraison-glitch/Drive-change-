@@ -34,9 +34,12 @@ import app.familyaccounts.data.MonthTotals
 import app.familyaccounts.data.TxType
 import app.familyaccounts.data.WalletType
 import app.familyaccounts.ui.Nav
+import app.familyaccounts.ui.church.ChurchCard
+import app.familyaccounts.ui.church.heldForFunds
 import app.familyaccounts.ui.components.BigAmount
 import app.familyaccounts.ui.components.EmojiBadge
 import app.familyaccounts.ui.components.EmptyState
+import app.familyaccounts.ui.components.FUND_ICON
 import app.familyaccounts.ui.components.LocalContainer
 import app.familyaccounts.ui.components.MonthSwitcher
 import app.familyaccounts.ui.components.ScreenScaffold
@@ -60,6 +63,7 @@ fun HomeScreen(familyId: String, month: YearMonth, onMonthChange: (YearMonth) ->
         .collectAsStateWithLifecycle(emptyList())
     val rows by remember(familyId, month) { dao.transactionRows(familyId, from, to) }
         .collectAsStateWithLifecycle(emptyList())
+    val funds by remember(familyId) { dao.fundsWithBalance(familyId) }.collectAsStateWithLifecycle(emptyList())
     val money = LocalMoneyColors.current
 
     ScreenScaffold(
@@ -126,6 +130,14 @@ fun HomeScreen(familyId: String, month: YearMonth, onMonthChange: (YearMonth) ->
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.SemiBold,
                     )
+                    val held = heldForFunds(funds)
+                    if (held > 0) {
+                        Text(
+                            "$FUND_ICON Includes ${Money.format(held)} of church money",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.tertiary,
+                        )
+                    }
                     Spacer(Modifier.height(8.dp))
                     active.forEach { w ->
                         Row(
@@ -143,6 +155,10 @@ fun HomeScreen(familyId: String, month: YearMonth, onMonthChange: (YearMonth) ->
                         }
                     }
                 }
+            }
+
+            if (funds.isNotEmpty()) {
+                item { ChurchCard(funds, nav) }
             }
 
             val withBudget = budgets.filter { it.category.budgetMinor > 0 && !it.category.archived }

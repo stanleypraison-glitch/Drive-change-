@@ -46,9 +46,12 @@ class Repository(
         categoryId: String?,
         date: LocalDate,
         note: String,
+        fundId: String? = null,
     ) = changed {
         val (familyId, userId) = ids()
         val existing = existingId?.let { dao.transaction(it) }
+        // Church money is only ever spent for or received from the fund, never a transfer.
+        val fund = fundId?.takeIf { type != TxType.TRANSFER }
         val row = Transaction(
             id = existing?.id ?: newId(),
             familyId = existing?.familyId ?: familyId,
@@ -56,13 +59,14 @@ class Repository(
             amountMinor = amountMinor,
             walletId = walletId,
             toWalletId = if (type == TxType.TRANSFER) toWalletId else null,
-            categoryId = if (type == TxType.TRANSFER) null else categoryId,
+            categoryId = if (type == TxType.TRANSFER || fund != null) null else categoryId,
             occurredOn = date.toString(),
             note = note.trim(),
             createdBy = existing?.createdBy ?: userId,
             createdAt = existing?.createdAt ?: now(),
             updatedAt = existing?.updatedAt,
             deleted = false,
+            fundId = fund,
             dirty = stamp(),
         )
         dao.upsertTransaction(row)
@@ -93,6 +97,26 @@ class Repository(
     suspend fun deleteWallet(wallet: Wallet): Boolean {
         if (dao.walletUsage(wallet.id) > 0) return false
         changed { dao.upsertWallet(wallet.copy(deleted = true, dirty = stamp())) }
+        return true
+    }
+
+    // ---------------------------------------------------------------- Funds (church money)
+
+    suspend fun saveFund(existing: Fund?, name: String, archived: Boolean) = changed {
+        val (familyId, userId) = ids()
+        dao.upsertFund(
+            existing?.copy(name = name.trim(), archived = archived, dirty = stamp())
+                ?: Fund(
+                    id = newId(), familyId = familyId, name = name.trim(), archived = archived,
+                    createdBy = userId, createdAt = now(), dirty = stamp(),
+                )
+        )
+    }
+
+    /** Deletes the fund when it has no entries; otherwise returns false (hide it instead). */
+    suspend fun deleteFund(fund: Fund): Boolean {
+        if (dao.fundUsage(fund.id) > 0) return false
+        changed { dao.upsertFund(fund.copy(deleted = true, dirty = stamp())) }
         return true
     }
 

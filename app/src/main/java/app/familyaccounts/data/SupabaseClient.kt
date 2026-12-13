@@ -228,6 +228,12 @@ class SupabaseClient(
         val code = obj?.get("error_code")?.jsonPrimitive?.contentOrNull
         val raw = listOf("msg", "message", "error_description", "error")
             .firstNotNullOfOrNull { obj?.get(it)?.jsonPrimitive?.contentOrNull }
+        // PostgREST: a table or column this app version uses is missing on the server.
+        val dbCode = obj?.get("code")?.jsonPrimitive?.contentOrNull
+        if (dbCode in setOf("PGRST204", "PGRST205", "42703", "42P01")) {
+            return "The Supabase database needs updating for this app version " +
+                "(run the newest SQL file from supabase/migrations). Your entries are safe on this phone."
+        }
         return when (code) {
             "invalid_credentials" -> "Wrong email or password."
             "email_not_confirmed" -> "Please confirm your email first: open the link Supabase emailed you, then sign in."

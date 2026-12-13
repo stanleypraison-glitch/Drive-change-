@@ -112,6 +112,27 @@ data class Transaction(
     @SerialName("created_at") val createdAt: String,
     @SerialName("updated_at") val updatedAt: String? = null,
     val deleted: Boolean = false,
+    /** Set when this entry is church (or other fund) money rather than the family's own. */
+    @SerialName("fund_id") val fundId: String? = null,
+    @Transient override val dirty: Long = 0,
+) : Syncable
+
+/**
+ * Money the family looks after for someone else, such as the church.
+ * Entries are transactions with [Transaction.fundId] set:
+ * EXPENSE = spent for the fund, INCOME = received from it.
+ */
+@Serializable
+@Entity(tableName = "funds")
+data class Fund(
+    @PrimaryKey override val id: String,
+    @SerialName("family_id") val familyId: String,
+    val name: String,
+    val archived: Boolean = false,
+    @SerialName("created_by") val createdBy: String? = null,
+    @SerialName("created_at") val createdAt: String,
+    @SerialName("updated_at") val updatedAt: String? = null,
+    val deleted: Boolean = false,
     @Transient override val dirty: Long = 0,
 ) : Syncable
 
@@ -192,6 +213,18 @@ data class TransactionRow(
     val walletName: String?,
     val toWalletName: String?,
     val createdByName: String?,
+    val fundName: String?,
+)
+
+/**
+ * [balance] is what the fund owes the family: spent for it minus received from it.
+ * Negative means the family is holding the fund's money.
+ */
+data class FundWithBalance(
+    @Embedded val fund: Fund,
+    val balance: Long,
+    val spent: Long,
+    val received: Long,
 )
 
 data class MonthTotals(

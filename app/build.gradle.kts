@@ -21,8 +21,8 @@ android {
         applicationId = "app.familyaccounts"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
         buildConfigField("String", "SUPABASE_URL", "\"${supabase.getProperty("url", "").trim()}\"")
         buildConfigField("String", "SUPABASE_KEY", "\"${supabase.getProperty("publishable_key", "").trim()}\"")
     }
